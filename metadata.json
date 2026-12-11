@@ -1,0 +1,6 @@
+{
+  "name": "Sharma Ji Ludo",
+  "description": "Online and offline multiplayer Ludo game with friends, live voice chat, leaderboards, user profiles, and sound effects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

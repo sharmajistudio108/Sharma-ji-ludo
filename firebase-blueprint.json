@@ -1,0 +1,322 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated player profile and audio/theme preferences",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name shown in rooms and leaderboard"
+        },
+        "bio": {
+          "type": "string",
+          "description": "Optional short player bio"
+        },
+        "avatarKey": {
+          "type": "string",
+          "description": "Selected royal avatar key"
+        },
+        "preferredColor": {
+          "type": "string",
+          "enum": ["RED", "GREEN", "YELLOW", "BLUE"],
+          "description": "Preferred Ludo token color"
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Whether game sound effects and victory tunes are enabled"
+        },
+        "hapticsEnabled": {
+          "type": "boolean",
+          "description": "Whether vibration feedback on dice/captures is enabled"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "avatarKey",
+        "preferredColor",
+        "soundEnabled",
+        "hapticsEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII player stats and rating for the global leaderboard",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name"
+        },
+        "avatarKey": {
+          "type": "string",
+          "description": "Selected royal avatar key"
+        },
+        "publicVisible": {
+          "type": "boolean",
+          "description": "True when entry is visible on the global leaderboard"
+        },
+        "wins": {
+          "type": "integer",
+          "description": "Total matches won"
+        },
+        "matchesPlayed": {
+          "type": "integer",
+          "description": "Total matches completed"
+        },
+        "tokensCaptured": {
+          "type": "integer",
+          "description": "Total opponent tokens captured"
+        },
+        "tokensHome": {
+          "type": "integer",
+          "description": "Total tokens brought home"
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Competitive Ludo rating points"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of entry creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last stats update"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "avatarKey",
+        "publicVisible",
+        "wins",
+        "matchesPlayed",
+        "tokensCaptured",
+        "tokensHome",
+        "rating",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GameRoom": {
+      "title": "GameRoom",
+      "description": "Real-time online multiplayer Ludo match room",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "description": "6-character uppercase alphanumeric room code matching document ID"
+        },
+        "hostId": {
+          "type": "string",
+          "description": "UID of the room creator"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["PRIVATE", "PUBLIC"],
+          "description": "Whether room is invite-only or listed in open friend lobby"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["WAITING", "PLAYING", "FINISHED"],
+          "description": "Current lifecycle phase of the match"
+        },
+        "maxPlayers": {
+          "type": "integer",
+          "description": "Maximum players allowed (2 to 4)"
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "UIDs of players currently in the room (1 to 4)"
+        },
+        "seatUids": {
+          "type": "array",
+          "description": "4-element array mapping seats [RED, GREEN, YELLOW, BLUE] to UID or empty string"
+        },
+        "seatNames": {
+          "type": "array",
+          "description": "4-element array mapping seats to display names"
+        },
+        "seatAvatars": {
+          "type": "array",
+          "description": "4-element array mapping seats to avatar keys"
+        },
+        "currentTurnSeat": {
+          "type": "integer",
+          "description": "Index of active seat (0..3)"
+        },
+        "turnPhase": {
+          "type": "string",
+          "enum": ["ROLL", "MOVE"],
+          "description": "Whether current player must roll dice or move a token"
+        },
+        "diceValue": {
+          "type": "integer",
+          "description": "Last rolled dice value (0 if awaiting roll, 1..6)"
+        },
+        "consecutiveSixes": {
+          "type": "integer",
+          "description": "Count of consecutive sixes rolled this turn (0..3)"
+        },
+        "tokenPositions": {
+          "type": "array",
+          "description": "16-element array of token progress (-1 base, 0..50 track, 51..55 home stretch, 56 finished)"
+        },
+        "winnerSeat": {
+          "type": "integer",
+          "description": "Winning seat index (0..3) or -1 while unfinished"
+        },
+        "winnerUid": {
+          "type": "string",
+          "description": "Winning player UID or empty string"
+        },
+        "lastEvent": {
+          "type": "string",
+          "description": "Human-readable description of latest turn event"
+        },
+        "turnNumber": {
+          "type": "integer",
+          "description": "Monotonically increasing turn/action counter"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of room creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last room mutation"
+        }
+      },
+      "required": [
+        "roomCode",
+        "hostId",
+        "visibility",
+        "status",
+        "maxPlayers",
+        "memberUids",
+        "seatUids",
+        "seatNames",
+        "seatAvatars",
+        "currentTurnSeat",
+        "turnPhase",
+        "diceValue",
+        "consecutiveSixes",
+        "tokenPositions",
+        "winnerSeat",
+        "winnerUid",
+        "lastEvent",
+        "turnNumber",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VoiceStream": {
+      "title": "VoiceStream",
+      "description": "Real-time compressed voice audio frame for a speaker inside a room",
+      "type": "object",
+      "properties": {
+        "speakerUid": {
+          "type": "string",
+          "description": "UID of the speaking player"
+        },
+        "speakerName": {
+          "type": "string",
+          "description": "Display name of the speaking player"
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Denormalized member UIDs from parent room for security evaluation"
+        },
+        "seq": {
+          "type": "integer",
+          "description": "Monotonic audio chunk sequence number"
+        },
+        "audioB64": {
+          "type": "string",
+          "description": "Base64-encoded IMA-ADPCM 8kHz mono voice chunk"
+        },
+        "rms": {
+          "type": "integer",
+          "description": "Normalized voice loudness level (0..100) for wave animations"
+        },
+        "speaking": {
+          "type": "boolean",
+          "description": "True when speaker mic is active and transmitting"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of stream creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest voice frame"
+        }
+      },
+      "required": [
+        "speakerUid",
+        "speakerName",
+        "memberUids",
+        "seq",
+        "audioB64",
+        "rms",
+        "speaking",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private player profile documents scoped strictly to owner"
+    },
+    "/leaderboard/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Public non-PII leaderboard entries indexed by rating"
+    },
+    "/rooms/{roomId}": {
+      "schema": {
+        "$ref": "#/entities/GameRoom"
+      },
+      "description": "Online multiplayer Ludo match rooms"
+    },
+    "/rooms/{roomId}/voice_streams/{speakerUid}": {
+      "schema": {
+        "$ref": "#/entities/VoiceStream"
+      },
+      "description": "Live compressed voice chat frames per room participant"
+    }
+  }
+}
